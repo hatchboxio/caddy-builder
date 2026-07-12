@@ -23,12 +23,12 @@ wget --no-verbose https://github.com/caddyserver/xcaddy/releases/download/${tag}
 tar -xvf xcaddy_${version}_linux_$arch.tar.gz
 rm xcaddy_${version}_linux_$arch.tar.gz
 
-
 # Godaddy fails to compile if it's listed in alphabetical order
 # panic: internal error: can't find reason for requirement on google.golang.org/appengine@v1.6.6
 # panic: internal error: can't find reason for requirement on google.golang.org/pprof
 
 ./xcaddy build ${1:-latest} \
+  --with github.com/mholt/caddy-events-exec \
   --with github.com/caddy-dns/alidns \
   --with github.com/caddy-dns/azure \
   --with github.com/caddy-dns/bunny \
