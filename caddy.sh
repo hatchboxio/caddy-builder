@@ -26,7 +26,7 @@ rm xcaddy_${version}_linux_$arch.tar.gz
 # Godaddy fails to compile if it's listed in alphabetical order
 # panic: internal error: can't find reason for requirement on google.golang.org/appengine@v1.6.6
 # panic: internal error: can't find reason for requirement on google.golang.org/pprof
-
+#
 # GoDaddy Personal Access Tokens need "Bearer" auth, which libdns/godaddy
 # doesn't send yet. Pinned to the commit of https://github.com/libdns/godaddy/pull/12;
 # drop the --replace once it's merged and released upstream.
