@@ -26,6 +26,10 @@ rm xcaddy_${version}_linux_$arch.tar.gz
 # Godaddy fails to compile if it's listed in alphabetical order
 # panic: internal error: can't find reason for requirement on google.golang.org/appengine@v1.6.6
 # panic: internal error: can't find reason for requirement on google.golang.org/pprof
+#
+# GoDaddy Personal Access Tokens need "Bearer" auth, which libdns/godaddy
+# doesn't send yet. hatchboxio/godaddy is upstream plus https://github.com/libdns/godaddy/pull/12;
+# drop the --replace once it's merged and released upstream.
 
 ./xcaddy build ${1:-latest} \
   --with github.com/mholt/caddy-events-exec \
@@ -46,4 +50,5 @@ rm xcaddy_${version}_linux_$arch.tar.gz
   --with github.com/caddy-dns/scaleway \
   --with github.com/caddy-dns/vultr \
   --with github.com/caddy-dns/godaddy \
+  --replace github.com/libdns/godaddy=github.com/hatchboxio/godaddy@v1.1.1-hatchbox.1 \
   --with github.com/caddy-dns/googleclouddns
