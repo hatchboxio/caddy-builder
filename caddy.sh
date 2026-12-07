@@ -28,7 +28,7 @@ rm xcaddy_${version}_linux_$arch.tar.gz
 # panic: internal error: can't find reason for requirement on google.golang.org/pprof
 #
 # GoDaddy Personal Access Tokens need "Bearer" auth, which libdns/godaddy
-# doesn't send yet. Pinned to the commit of https://github.com/libdns/godaddy/pull/12;
+# doesn't send yet. hatchboxio/godaddy is upstream plus https://github.com/libdns/godaddy/pull/12;
 # drop the --replace once it's merged and released upstream.
 
 ./xcaddy build ${1:-latest} \
@@ -50,5 +50,5 @@ rm xcaddy_${version}_linux_$arch.tar.gz
   --with github.com/caddy-dns/scaleway \
   --with github.com/caddy-dns/vultr \
   --with github.com/caddy-dns/godaddy \
-  --replace github.com/libdns/godaddy=github.com/Codon-One/godaddy@61f3346333429cfe4bce1bf329cac01de97f0ed9 \
+  --replace github.com/libdns/godaddy=github.com/hatchboxio/godaddy@v1.1.1-hatchbox.1 \
   --with github.com/caddy-dns/googleclouddns
