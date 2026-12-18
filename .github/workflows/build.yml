@@ -64,3 +64,35 @@ jobs:
           gh api -X DELETE "repos/${{ github.repository }}/git/refs/tags/${VERSION}" 2>/dev/null || true
 
           gh release create "${VERSION}" caddy-${VERSION}-amd64 caddy-${VERSION}-arm64 --title "${VERSION}"
+
+      - name: Upload to BunnyCDN
+        env:
+          BUNNY_STORAGE_API_KEY: ${{ secrets.BUNNY_STORAGE_API_KEY }}
+          BUNNY_STORAGE_ZONE: ${{ secrets.BUNNY_STORAGE_ZONE }}
+          BUNNY_API_KEY: ${{ secrets.BUNNY_API_KEY }}
+        run: |
+          for arch in amd64 arm64; do
+            file="caddy-${VERSION}-${arch}"
+
+            # Versioned path (matches GitHub asset naming: caddy/<version>/caddy-<version>-<arch>)
+            curl -fsSL --connect-timeout 15 --retry 3 --retry-delay 2 -X PUT \
+              -H "AccessKey: ${BUNNY_STORAGE_API_KEY}" \
+              -H "Content-Type: application/octet-stream" \
+              --data-binary "@${file}" \
+              "https://storage.bunnycdn.com/${BUNNY_STORAGE_ZONE}/caddy/${VERSION}/${file}"
+
+            # Unversioned path (used by Hatchbox's existing fallback URL)
+            curl -fsSL --connect-timeout 15 --retry 3 --retry-delay 2 -X PUT \
+              -H "AccessKey: ${BUNNY_STORAGE_API_KEY}" \
+              -H "Content-Type: application/octet-stream" \
+              --data-binary "@${file}" \
+              "https://storage.bunnycdn.com/${BUNNY_STORAGE_ZONE}/caddy/${arch}/caddy"
+
+            # Purge Bunny edge cache for both paths (handles rebuilds of the same version)
+            for path in "caddy/${VERSION}/${file}" "caddy/${arch}/caddy"; do
+              curl -fsSL --connect-timeout 15 --retry 3 --retry-delay 2 -X POST -G \
+                -H "AccessKey: ${BUNNY_API_KEY}" \
+                --data-urlencode "url=https://hatchbox.b-cdn.net/${path}" \
+                "https://api.bunny.net/purge"
+            done
+          done
